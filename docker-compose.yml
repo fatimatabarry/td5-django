@@ -1,0 +1,11 @@
+﻿services:
+  web:
+    build: .
+    container_name: td5_web_34600
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:34600:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - DJANGO_SQLITE_PATH=/data/db.sqlite3

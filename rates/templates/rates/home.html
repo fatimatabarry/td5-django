@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taux de change MRU - BCM</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-width: 150px;
+        }
+        
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .actions {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .chart-container {
+            padding: 30px;
+            background: white;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+        
+        .table-container {
+            padding: 30px;
+            background: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .currency-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .currency-USD {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .currency-EUR {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .currency-CNY {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #666;
+        }
+        
+        .empty-state h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Taux de Change MRU</h1>
+            <p>Banque Centrale de Mauritanie - Historique sur 2 ans</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>{{ total_count }}</h3>
+                <p>Enregistrements</p>
+            </div>
+            <div class="stat-card">
+                <h3>3</h3>
+                <p>Devises</p>
+            </div>
+            <div class="stat-card">
+                <h3>2 ans</h3>
+                <p>Historique</p>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <h2 style="color: #333;">Visualisation des données</h2>
+            <a href="/update/" class="btn">🔄 Mettre à jour les données</a>
+        </div>
+        
+        {% if total_count > 0 %}
+        <div class="chart-container">
+            <h2 style="color: #333; margin-bottom: 20px;">📈 Évolution des taux de change</h2>
+            <div class="chart-wrapper">
+                <canvas id="ratesChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <h2 style="color: #333; margin-bottom: 20px;">📋 Détails des taux (100 derniers)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Devise</th>
+                        <th>Taux (MRU)</th>
+                        <th>Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rate in rates %}
+                    <tr>
+                        <td>{{ rate.date|date:"d/m/Y" }}</td>
+                        <td><span class="currency-badge currency-{{ rate.currency }}">{{ rate.currency }}</span></td>
+                        <td><strong>{{ rate.rate }}</strong></td>
+                        <td>{{ rate.source }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <script>
+            const ctx = document.getElementById('ratesChart').getContext('2d');
+            
+            const currencies = {{ currencies|safe }};
+            
+            const datasets = [];
+            const colors = {
+                'USD': { border: '#28a745', bg: 'rgba(40, 167, 69, 0.1)' },
+                'EUR': { border: '#17a2b8', bg: 'rgba(23, 162, 184, 0.1)' },
+                'CNY': { border: '#ffc107', bg: 'rgba(255, 193, 7, 0.1)' }
+            };
+            
+            for (const [currency, data] of Object.entries(currencies)) {
+                datasets.push({
+                    label: `MRU → ${currency}`,
+                    data: data.dates.map((date, index) => ({
+                        x: date,
+                        y: data.rates[index]
+                    })),
+                    borderColor: colors[currency].border,
+                    backgroundColor: colors[currency].bg,
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                });
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: { datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Taux de change MRU vers USD, EUR et CNY'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                unit: 'month'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Taux (MRU)'
+                            },
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        </script>
+        
+        {% else %}
+        <div class="empty-state">
+            <h2>📭 Aucune donnée disponible</h2>
+            <p>Cliquez sur le bouton "Mettre à jour les données" pour récupérer les taux de change de la BCM.</p>
+            <br>
+            <a href="/update/" class="btn">🔄 Récupérer les données</a>
+        </div>
+        {% endif %}
+        
+        <footer>
+            <p>TD5 - SID31 DataOps | Données provenant de la Banque Centrale de Mauritanie</p>
+        </footer>
+    </div>
+</body>
+</html>

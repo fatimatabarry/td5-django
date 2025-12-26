@@ -1,0 +1,52 @@
+services:
+  web:
+    build: .
+    container_name: td5_web_34600
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:34600:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - DJANGO_SQLITE_PATH=/data/db.sqlite3
+```
+
+**⚠️ Important** : Le port **34600** apparaît 2 fois :
+- Dans `td5_web_34600`
+- Dans `127.0.0.1:34600:8000`
+
+---
+
+### Étape 4 : Créer `.dockerignore` (optionnel mais recommandé)
+
+**Créez un fichier nommé `.dockerignore`** :
+```
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+db.sqlite3
+.git
+.gitignore
+*.log
+data/
+```
+
+---
+
+### Étape 5 : Vérifier votre structure
+
+Votre dossier `td5-django` devrait maintenant contenir :
+```
+td5-django/
+├── .venv/
+├── app/
+├── rates/
+├── db.sqlite3
+├── manage.py
+├── requirements.txt
+├── Dockerfile              ← NOUVEAU
+├── docker-compose.yml      ← NOUVEAU
+└── .dockerignore          ← NOUVEAU (optionnel)
